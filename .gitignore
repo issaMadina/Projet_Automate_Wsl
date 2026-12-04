@@ -1,0 +1,30 @@
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Environnements et secrets
+.env
+.env.*
+!.env.example
+
+# Fichiers temporaires
+*.save
+*~
