@@ -2,29 +2,14 @@
 """Résolution de systèmes d'équations rationnelles."""
 
 from automata_extensions.fa.regex_conversion import (
-    EPSILON,
     _union,
     _concat,
     _star,
 )
 
 
-def solve_rational_system(coefficients, constants):
-    """
-    Résout un système d'équations rationnelles.
-
-    Chaque équation est de la forme :
-
-        X_i = union(A_ij X_j) union B_i
-
-    coefficients :
-        dictionnaire {variable: {variable: expression}}
-
-    constants :
-        dictionnaire {variable: expression}
-
-    Retourne un dictionnaire contenant les solutions.
-    """
+def _validate_system(coefficients, constants):
+    """Vérifie la cohérence d'un système d'équations rationnelles."""
 
     variables = list(constants)
 
@@ -40,121 +25,35 @@ def solve_rational_system(coefficients, constants):
                 f"Coefficients incomplets pour {variable}."
             )
 
-    # Copie du système pour ne pas modifier les entrées.
-    A = {
-        variable: dict(coefficients[variable])
-        for variable in variables
-    }
-
-    B = dict(constants)
-
-    # Élimination de chaque variable.
-    for eliminated in variables:
-
-        loop = _star(A[eliminated][eliminated])
-
-        remaining = [
-            variable
-            for variable in variables
-            if variable != eliminated
-        ]
-
-        # Résolution de l'équation éliminée.
-        B_eliminated = _concat(
-            loop,
-            B[eliminated],
-        )
-
-        coefficients_eliminated = {
-            variable: _concat(
-                loop,
-                A[eliminated][variable],
-            )
-            for variable in remaining
-        }
-
-        # Substitution dans les autres équations.
-        for variable in remaining:
-
-            incoming = A[variable][eliminated]
-
-            B[variable] = _union(
-                B[variable],
-                _concat(incoming, B_eliminated),
-            )
-
-            for destination in remaining:
-
-                A[variable][destination] = _union(
-                    A[variable][destination],
-                    _concat(
-                        incoming,
-                        coefficients_eliminated[destination],
-                    ),
-                )
-
-        # Suppression de la variable éliminée.
-        for variable in remaining:
-            A[variable].pop(eliminated, None)
-
-        A.pop(eliminated)
-        B.pop(eliminated)
-
-        variables.remove(eliminated)
-
-    return {}
+    return variables
 
 
-def solve_system(coefficients, constants, target_variables=None):
-    """
-    Résout un système en conservant les variables demandées.
-
-    target_variables permet de demander uniquement certaines
-    solutions.
-    """
-
-    variables = list(constants)
-
-    if set(coefficients) != set(constants):
-        raise ValueError("Système incohérent.")
-
-    for variable in variables:
-        if set(coefficients[variable]) != set(variables):
-            raise ValueError(
-                f"Coefficients incomplets pour {variable}."
-            )
+def _solve_for_target(coefficients, constants, variables, target):
+    """Résout le système pour une seule variable cible."""
 
     A = {
         variable: dict(coefficients[variable])
         for variable in variables
     }
     B = dict(constants)
-
-    targets = (
-        set(target_variables)
-        if target_variables is not None
-        else set(variables)
-    )
-
-    if not targets.issubset(variables):
-        raise ValueError("Variable cible inconnue.")
 
     eliminated_variables = [
-        variable
-        for variable in variables
-        if variable not in targets
+        variable for variable in variables
+        if variable != target
     ]
 
     for eliminated in eliminated_variables:
-
         loop = _star(A[eliminated][eliminated])
+
         remaining = [
-            variable
-            for variable in variables
+            variable for variable in variables
             if variable != eliminated
         ]
 
-        B_eliminated = _concat(loop, B[eliminated])
+        eliminated_constant = _concat(
+            loop,
+            B[eliminated],
+        )
 
         eliminated_row = {
             variable: _concat(
@@ -169,7 +68,7 @@ def solve_system(coefficients, constants, target_variables=None):
 
             B[variable] = _union(
                 B[variable],
-                _concat(incoming, B_eliminated),
+                _concat(incoming, eliminated_constant),
             )
 
             for destination in remaining:
@@ -188,13 +87,56 @@ def solve_system(coefficients, constants, target_variables=None):
         B.pop(eliminated)
         variables.remove(eliminated)
 
-    # Résolution des équations restantes.
+    return _concat(
+        _star(A[target][target]),
+        B[target],
+    )
+
+
+def solve_rational_system(coefficients, constants):
+    """
+    Résout toutes les variables d'un système rationnel.
+
+    Chaque équation est de la forme :
+
+        X_i = union(A_ij X_j) union B_i
+
+    Les coefficients et constantes sont des expressions rationnelles.
+    None représente le langage vide.
+    """
+
+    return solve_system(coefficients, constants)
+
+
+def solve_system(coefficients, constants, target_variables=None):
+    """
+    Résout un système d'équations rationnelles.
+
+    Chaque variable cible est résolue indépendamment en éliminant
+    toutes les autres variables.
+
+    target_variables permet de demander uniquement certaines
+    solutions.
+    """
+
+    variables = _validate_system(coefficients, constants)
+
+    if target_variables is None:
+        targets = variables
+    else:
+        targets = list(target_variables)
+
+    if not set(targets).issubset(variables):
+        raise ValueError("Variable cible inconnue.")
+
     solutions = {}
 
-    for variable in variables:
-        solutions[variable] = _concat(
-            _star(A[variable][variable]),
-            B[variable],
+    for target in targets:
+        solutions[target] = _solve_for_target(
+            coefficients,
+            constants,
+            list(variables),
+            target,
         )
 
     return solutions
