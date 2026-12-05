@@ -4,11 +4,9 @@
 
 ## Présentation
 
-Automata Extensions est un projet Python qui enrichit la bibliothèque [automata-lib](https://pypi.org/project/automata-lib/) avec des fonctionnalités supplémentaires consacrées aux automates finis, aux langages réguliers et à leurs propriétés algébriques.
+Automata Extensions enrichit la bibliothèque [automata-lib](https://pypi.org/project/automata-lib/) avec des fonctionnalités consacrées aux automates finis, aux langages réguliers et à leurs propriétés algébriques.
 
-Le projet repose sur une architecture orientée objet utilisant des classes spécialisées et des mixins.
-
-Il est organisé autour de trois axes :
+Le projet est organisé autour de trois niveaux :
 
 - Analyse et manipulation des automates finis.
 - Opérations et conversions entre automates, expressions régulières et grammaires.
@@ -16,31 +14,27 @@ Il est organisé autour de trois axes :
 
 ## Environnement technique
 
-| Élément | Version |
-|---|---|
-| Python | 3.12.3 (environnement de développement) |
-| automata-lib | 9.2.0 |
-| pytest | 9.2.0 (tests) |
-
-Python 3.10 ou supérieur est requis.
+- Python 3.10 ou supérieur.
+- automata-lib 9.2.0.
+- pytest 8.0 ou supérieur pour les tests.
 
 ## Installation
 
 Cloner le dépôt :
 
 ```bash
-git clone URL_DU_DEPOT
+git clone git@github.com:issaMadina/Projet_Automate_Wsl.git
 cd Projet_Automate_Wsl
 ```
 
-Créer un environnement virtuel :
+Créer et activer un environnement virtuel :
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 ```
 
-Installer le projet et ses dépendances de développement :
+Installer le projet et ses dépendances :
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -48,13 +42,13 @@ python -m pip install -e ".[dev]"
 
 ## Utilisation
 
-Importer les classes principales :
+### 1. Importer les classes principales
 
 ```python
 from automata_extensions.fa import ExtendedDFA, ExtendedNFA
 ```
 
-Exemple de création d'un automate déterministe :
+### 2. Créer un automate déterministe
 
 ```python
 automate = ExtendedDFA(
@@ -69,22 +63,22 @@ automate = ExtendedDFA(
 )
 ```
 
-Tester la reconnaissance de mots :
+### 3. Tester la reconnaissance de mots
 
 ```python
-print(automate.accepts_input("aa"))
-print(automate.accepts_input("a"))
+print(automate.accepts_input("aa"))  # True
+print(automate.accepts_input("a"))   # False
 ```
 
-Le premier mot est accepté et le second est refusé.
+Le mot `aa` est accepté et le mot `a` est refusé.
 
 ## Fonctionnalités
 
-### Niveau 1 — Analyse et manipulation des automates
+### Niveau 1 — Analyse et manipulation
 
 - Parcours en largeur et en profondeur.
 - États accessibles et co-accessibles.
-- États utiles et automate émondé.
+- États utiles et émondage.
 - Composantes fortement connexes.
 - Détection de cycles.
 - Recherche de chemins et de mots les plus courts.
@@ -96,7 +90,7 @@ Le premier mot est accepté et le second est refusé.
 - Union, intersection et différence.
 - Concaténation et étoile de Kleene.
 - Quotients à gauche et à droite.
-- Conversion entre automates finis.
+- Déterminisation et conversions entre automates.
 - Construction de Thompson.
 - Dérivées de Brzozowski.
 - Conversion entre automate et expression régulière.
@@ -114,7 +108,7 @@ Le premier mot est accepté et le second est refusé.
 
 ## Tests
 
-Le projet utilise pytest.
+Le projet comporte actuellement 171 tests automatisés.
 
 Exécuter tous les tests :
 
@@ -122,56 +116,42 @@ Exécuter tous les tests :
 python -m pytest -v
 ```
 
-Exécuter les tests avec un affichage condensé :
+Afficher un résumé :
 
 ```bash
 python -m pytest -q
 ```
 
-Le jeu de tests actuel comporte 171 tests automatisés.
-
 ## Organisation du projet
 
 ```text
 Projet_Automate_Wsl/
-│
 ├── automata_extensions/
-│   ├── __init__.py
-│   │
 │   ├── fa/
-│   │   ├── __init__.py
+│   │   ├── mixins/
 │   │   ├── dfa.py
 │   │   ├── nfa.py
 │   │   ├── regex_conversion.py
-│   │   ├── syntactic_monoid.py
-│   │   │
-│   │   └── mixins/
-│   │       ├── analyse.py
-│   │       ├── grammar.py
-│   │       ├── morphisms.py
-│   │       ├── myhill_nerode.py
-│   │       ├── operations.py
-│   │       ├── residual.py
-│   │       └── syntactic_monoid.py
-│   │
+│   │   └── syntactic_monoid.py
 │   └── grammar/
 │       ├── arden.py
 │       ├── derivation.py
 │       ├── regular.py
 │       └── systems.py
-│
 ├── tests/
+├── LICENSE
+├── Mon_Projet_Automate.ipynb
 ├── pyproject.toml
-├── README.md
-└── Mon_Projet_Automate.ipynb
+├── requirements.txt
+└── README.md
 ```
 
 ## Dépendances
 
-Les dépendances principales sont déclarées dans `pyproject.toml`.
+Les dépendances sont déclarées dans `pyproject.toml`.
 
-- automata-lib : bibliothèque de base pour les automates.
-- pytest : exécution des tests.
+- `automata-lib` : bibliothèque de base pour les automates.
+- `pytest` : exécution des tests.
 
 ## Licence
 
