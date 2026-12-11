@@ -94,3 +94,24 @@ def test_inconsistent_system():
     with pytest.raises(ValueError):
         solve_system(coefficients, constants)
 
+
+
+def test_coupled_equations():
+    """Résout correctement deux équations couplées."""
+
+    coefficients = {
+        "X": {"X": None, "Y": "a"},
+        "Y": {"X": "c", "Y": None},
+    }
+
+    constants = {
+        "X": "b",
+        "Y": "d",
+    }
+
+    result = solve_system(coefficients, constants)
+
+    assert result == {
+        "X": "(ac)*(b|ad)",
+        "Y": "(ca)*(d|cb)",
+    }
