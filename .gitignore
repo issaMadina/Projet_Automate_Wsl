@@ -28,3 +28,4 @@ Thumbs.db
 # Fichiers temporaires
 *.save
 *~
+.ipynb_checkpoints/
